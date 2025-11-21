@@ -1,0 +1,104 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Products</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openCart()">
+        <ion-icon name="cart" slot="icon-only"></ion-icon>
+        <ion-badge color="danger" *ngIf="cartItemCount > 0">{{cartItemCount}}</ion-badge>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Search Bar -->
+  <ion-toolbar>
+    <ion-searchbar 
+      placeholder="Search products..." 
+      (ionInput)="filterProducts($event)"
+      debounce="300">
+    </ion-searchbar>
+  </ion-toolbar>
+
+  <!-- Category Filter -->
+  <ion-segment value="all" (ionChange)="onCategoryChange($event)" scrollable="true">
+    <ion-segment-button value="all">
+      <ion-label>All</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="electronics">
+      <ion-label>Electronics</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="clothing">
+      <ion-label>Clothing</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="home">
+      <ion-label>Home & Garden</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="sports">
+      <ion-label>Sports</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <!-- Product List -->
+  <ion-list>
+    <ion-item 
+      *ngFor="let product of filteredProducts" 
+      [class.out-of-stock]="!product.inStock"
+      class="product-item">
+      
+      <ion-thumbnail slot="start">
+        <img [src]="product.image" [alt]="product.name" />
+        <ion-badge *ngIf="product.onSale" color="danger" class="sale-badge">SALE</ion-badge>
+      </ion-thumbnail>
+
+      <ion-label class="product-info">
+        <h2 class="product-name">{{ product.name }}</h2>
+        <p class="product-category">{{ product.category }}</p>
+        
+        <div class="price-section">
+          <span class="current-price" [class.sale-price]="product.onSale">
+            {{ product.price | currency }}
+          </span>
+          <span *ngIf="product.originalPrice" class="original-price">
+            {{ product.originalPrice | currency }}
+          </span>
+        </div>
+
+        <div class="product-meta">
+          <div class="rating" *ngIf="product.rating">
+            <ion-icon 
+              *ngFor="let star of [1,2,3,4,5]" 
+              [name]="star <= product.rating ? 'star' : 'star-outline'"
+              color="warning">
+            </ion-icon>
+            <span class="rating-count">({{ product.reviewCount }})</span>
+          </div>
+          <ion-badge *ngIf="!product.inStock" color="medium">Out of Stock</ion-badge>
+        </div>
+      </ion-label>
+
+      <ion-button 
+        slot="end" 
+        fill="solid" 
+        color="primary" 
+        size="small"
+        (click)="addToCart(product)"
+        [disabled]="!product.inStock">
+        <ion-icon name="add" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="filteredProducts.length === 0 && !loading">
+    <ion-icon name="search-outline"></ion-icon>
+    <h3>No products found</h3>
+    <p>Try adjusting your search or filter criteria</p>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="loading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading products...</p>
+  </div>
+</ion-content>
